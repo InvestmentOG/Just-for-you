@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hey You ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+/* Posh Styling */
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden; /* For floating hearts */
+  position: relative;
+}
+
+/* Floating Hearts Background */
+.hearts-bg {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.heart-anim {
+  position: absolute;
+  bottom: -10vh;
+  color: rgba(255, 255, 255, 0.4);
+  animation: floatUp 10s infinite linear;
+  font-size: 20px;
+}
+@keyframes floatUp {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  20% { opacity: 0.8; }
+  100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+}
+
+/* Glassmorphism Card */
+.card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  width: 90%;
+  max-width: 400px;
+  padding: 30px;
+  border-radius: 24px;
+  text-align: center;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+  z-index: 10;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  transition: transform 0.3s ease;
+}
+
+h2 {
+  font-family: 'Playfair Display', serif;
+  color: #d6336c;
+  margin-bottom: 24px;
+  font-size: 26px;
+  line-height: 1.4;
+}
+
+/* Button Styling */
+button {
+  width: 100%;
+  padding: 16px;
+  margin: 8px 0;
+  border: none;
+  border-radius: 50px; /* Pill shape */
+  font-size: 16px;
+  font-weight: 600;
+  background: linear-gradient(to right, #ff758c, #ff7eb3);
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba(255, 117, 140, 0.3);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button.alt {
+  background: white;
+  color: #d6336c;
+  border: 2px solid #ff7eb3;
+}
+
+input {
+  width: 85%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 2px solid #ffd1dc;
+  font-family: 'Poppins', sans-serif;
+  margin-bottom: 15px;
+  outline: none;
+}
+input:focus {
+  border-color: #ff758c;
+}
+
+img {
+  width: 100%;
+  border-radius: 18px;
+  margin-top: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* Smooth Fade In Animation */
+.fade-in {
+  animation: fadeIn 0.8s ease forwards;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="hearts-container"></div>
+
+<div class="card" id="card">
+  <div id="content" class="fade-in">
+    <h2 id="q"></h2>
+    <div id="o"></div>
+  </div>
+</div>
+
+<audio id="bg1" loop preload="auto"><source src="paro.mp3" type="audio/mpeg"></audio>
+<audio id="bg2" loop preload="auto"><source src="joru-ka-ghulam.mp3" type="audio/mpeg"></audio>
+<audio id="s1" preload="auto"><source src="song1.mp3" type="audio/mpeg"></audio>
+<audio id="s2" preload="auto"><source src="song2.mp3" type="audio/mpeg"></audio>
+<audio id="s3" preload="auto"><source src="song3.mp3" type="audio/mpeg"></audio>
+<audio id="s4" preload="auto"><source src="song4.mp3" type="audio/mpeg"></audio>
+
+<script type="text/javascript">
+let p = 1;
+const q = document.getElementById("q");
+const o = document.getElementById("o");
+const content = document.getElementById("content");
+
+// Audio Elements
+const bg1 = document.getElementById("bg1");
+const bg2 = document.getElementById("bg2");
+const samples = [
+  document.getElementById("s1"),
+  document.getElementById("s2"),
+  document.getElementById("s3"),
+  document.getElementById("s4")
+];
+
+// --- Audio Manager ---
+function stopSamples() {
+  samples.forEach(s => {
+    s.pause();
+    s.currentTime = 0;
+  });
+}
+
+function playSample(index) {
+  // Pause background music so samples can be heard clearly
+  bg1.pause();
+  bg2.pause();
+  
+  // Stop other samples if playing
+  stopSamples();
+  
+  // Play selected sample
+  if(index === 'all') {
+    samples.forEach(s => s.play());
+  } else {
+    samples[index].play();
+  }
+}
+
+function manageBackgroundMusic() {
+  // Stop samples when moving between pages
+  stopSamples();
+
+  // Logic for background music
+  if (p <= 7) {
+    bg2.pause(); // Ensure Joru is off
+    if (bg1.paused) {
+      bg1.play().catch(e => console.log("Interaction needed for audio"));
+    }
+  } else {
+    bg1.pause(); // Ensure Paro is off
+    if (bg2.paused) {
+      bg2.play().catch(e => console.log("Interaction needed for audio"));
+    }
+  }
+}
+
+// --- UI Logic ---
+
+function createButton(text, onClick, className, id) {
+  let btn = document.createElement("button");
+  btn.innerText = text;
+  btn.onclick = onClick;
+  if (className) btn.className = className;
+  if (id) btn.id = id;
+  o.appendChild(btn);
+}
+
+// Special function to make YES button grow
+let yesScale = 1;
+function growYes() {
+  alert("Wrong answer 😛");
+  yesScale += 0.4; // Grow by 40% each time
+  const yesBtn = document.getElementById("btn-yes");
+  if(yesBtn) {
+    yesBtn.style.transform = `scale(${yesScale})`;
+    yesBtn.innerText = "YES ❤️"; // Add emphasis
+  }
+}
+
+function next() {
+  p++;
+  render();
+}
+
+function render() {
+  // 1. Reset Animation
+  content.classList.remove("fade-in");
+  void content.offsetWidth; // Trigger reflow
+  content.classList.add("fade-in");
+
+  // 2. Handle Audio
+  manageBackgroundMusic();
+
+  // 3. Clear Buttons
+  o.innerHTML = "";
+
+  // 4. Render Page Content
+  switch(p){
+    case 1:
+      q.innerText = "Feeling cute today ?";
+      createButton("yes…", next);
+      createButton("obviously yes 😉", next);
+      break;
+      
+    case 2:
+      q.innerText = "Which song describes how I feel about you?";
+      // Passing indices to playSample function
+      createButton("Mai deewana tera..", () => playSample(0));
+      createButton("kya mere deewane ho..", () => playSample(1));
+      createButton("tumhe jo maine dekha..", () => playSample(2));
+      createButton("All of these at once..", () => playSample('all'));
+      createButton("Next ❤️", next, "alt");
+      break;
+      
+    case 3:
+      q.innerText = "Where do you rank on my list?";
+      createButton("1", next);
+      createButton("7", () => alert("wrong 😛"));
+      createButton("you’re the one 🫠", next);
+      createButton("kill me if I ask again", next);
+      break;
+      
+    case 4:
+      q.innerText = "Where do I rank on your list?";
+      createButton("Rank 1", () => {
+         q.innerText = "🥺 I knew it";
+         setTimeout(next, 1500); // Auto next after 1.5s
+      });
+      createButton("Next", next, "alt");
+      break;
+      
+    case 5:
+      q.innerText = "Chances you slap, bite & beat tf outta me 😛";
+      createButton("100%", next);
+      break;
+      
+    case 6:
+      q.innerText = "Thirst trap dekhegi";
+      createButton("yes", next);
+      break;
+      
+    case 7:
+      // UPDATED TEXT HERE
+      q.innerText = "Horny police 🚨....bas thirst trap dekhna hai 😛";
+      createButton("ok 😇", next);
+      break;
+      
+    case 8:
+      q.innerText = "My favourite nickname for you?";
+      createButton("Bomb!!!", next);
+      createButton("Ma’am", next);
+      createButton("malkin", next);
+      createButton("the mean girl 😱", next);
+      break;
+      
+    case 9:
+      q.innerText = "What nickname would you give me?";
+      o.innerHTML = '<input type="text" placeholder="Type here 💭">';
+      createButton("Next", next);
+      break;
+      
+    case 10:
+      q.innerText = "I’m kinda funny na 😛";
+      createButton("obviously", next);
+      break;
+      
+    case 11:
+      q.innerText = "Thirst trap 😈";
+      createButton("click here", next);
+      break;
+      
+    case 12:
+      q.innerText = "🔥";
+      o.innerHTML = '<img src="thirst.jpg" onerror="this.style.display=\'none\'">';
+      createButton("Next", next, "alt");
+      break;
+      
+    case 13:
+      q.innerText = "If I ask you out…";
+      // ID added to YES button to target it
+      createButton("Yes ❤️", next, null, "btn-yes");
+      createButton("No", growYes);
+      break;
+      
+    case 14:
+      q.innerText = "You’re cute that’s all ♥️\n\nCan’t wait when you become my bandi and let your hair do its thing, let yourself go and get moti eating from all our dates… caring boyfriend effect in full power 😛";
+      break;
+      
+    default:
+      q.innerText = "The End ❤️";
+      break;
+  }
+}
+
+// --- Floating Hearts Setup ---
+function createHearts() {
+  const container = document.getElementById('hearts-container');
+  const symbols = ['❤️', '💖', '✨', '🌸'];
+  
+  for(let i=0; i<15; i++) {
+    let heart = document.createElement('div');
+    heart.className = 'heart-anim';
+    heart.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+    heart.style.animationDelay = (Math.random() * 5) + 's';
+    container.appendChild(heart);
+  }
+}
+
+createHearts();
+render();
+</script>
+
+</body>
+</html>
